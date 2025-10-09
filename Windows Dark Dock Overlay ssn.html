@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Windows Dark Chat Overlay — Social Stream Ninja</title>
+  <style>
+    /* ---------------------------------------------
+       WINDOWS DARK THEME (Acrylic/Mica inspired)
+       Single‑file overlay for Social Stream Ninja
+       by: ChatGPT x Rii Capitalo
+    ----------------------------------------------*/
+    :root{
+      /* Windows 11 dark palette */
+      --bg-mica-1: #0b0b0c;          /* base */
+      --bg-mica-2: #111216;          /* subtle top tint */
+      --bg-mica-3: #0c0d10;          /* shadow base */
+      --card: rgba(24,26,31,0.55);   /* acrylic card */
+      --card-strong: rgba(24,26,31,0.75);
+      --stroke: rgba(255,255,255,0.10);
+      --stroke-2: rgba(255,255,255,0.06);
+      --text-1: #f3f6f8;             /* primary text */
+      --text-2: #c6cbd2;             /* secondary */
+      --accent: #3a96dd;             /* Win11 accent blue */
+      --accent-2: #78c6ff;           /* lighter */
+      --warn: #ffb020;               /* for donations */
+      --success: #4cc38a;            /* members / subs */
+      --radius-xl: 18px;             /* Win11 rounded */
+      --radius-lg: 14px;
+      --radius-md: 12px;
+      --shadow-1: 0 10px 30px rgba(0,0,0,0.45);
+      --shadow-2: 0 6px 18px rgba(0,0,0,0.35);
+      --shadow-inner: inset 0 1px 0 rgba(255,255,255,0.03), inset 0 -1px 0 rgba(0,0,0,0.25);
+
+      /* sizing (can be scaled via ?scale=1.2) */
+      --scale: 1;                    /* url param */
+      --fs-xs: calc(12px * var(--scale));
+      --fs-sm: calc(14px * var(--scale));
+      --fs-md: calc(16px * var(--scale));
+      --fs-lg: calc(18px * var(--scale));
+      --fs-xl: calc(22px * var(--scale));
+      --avatar: calc(44px * var(--scale));
+      --gap: calc(10px * var(--scale));
+      --pad: calc(12px * var(--scale));
+      --stack-gap: calc(12px * var(--scale));
+    }
+
+    html,body{
+      width:100%;height:100%;margin:0;
+      background: radial-gradient(1200px 800px at 20% -10%, var(--bg-mica-2) 0%, transparent 60%),
+                  radial-gradient(1200px 900px at 120% 20%, #0a2b43 0%, transparent 45%),
+                  linear-gradient(180deg, var(--bg-mica-1), var(--bg-mica-3));
+      color: var(--text-1);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+      overflow:hidden;
+    }
+
+    /* subtle film grain / noise */
+    .noise{position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend:overlay;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="160" height="160" filter="url(%23n)" opacity="0.9"/></svg>');background-size:200px 200px}
+
+    #stack{
+      position: absolute; inset: 0; padding: calc(var(--pad) + 6px);
+      display: flex; flex-direction: column; justify-content: flex-end; gap: var(--stack-gap);
+    }
+
+    .message{
+      display:flex; gap: var(--gap);
+      align-items:flex-start;
+      background: var(--card);
+      backdrop-filter: blur(18px) saturate(120%);
+      -webkit-backdrop-filter: blur(18px) saturate(120%);
+      border:1px solid var(--stroke);
+      box-shadow: var(--shadow-1), var(--shadow-inner);
+      padding: calc(var(--pad) + 2px);
+      border-radius: var(--radius-xl);
+      transform-origin: bottom left;
+      will-change: transform, opacity, filter;
+      animation: pop-in .38s cubic-bezier(.2,.8,.16,1) both;
+    }
+
+    .message.compact{ gap: calc(var(--gap) * 0.7); padding: calc(var(--pad) * 0.8); }
+    .message.strong{ background: var(--card-strong); border-color: rgba(255,255,255,0.14); box-shadow: var(--shadow-2), var(--shadow-inner); }
+
+    .avatar{
+      width: var(--avatar); height: var(--avatar);
+      flex: 0 0 auto;
+      border-radius: 50%;
+      overflow:hidden; position: relative;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.06), 0 6px 16px rgba(0,0,0,.35);
+      background:#17191e;
+    }
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+    .body{ flex: 1 1 auto; min-width: 0; }
+    .name{
+      display:flex; align-items:center; gap: 8px;
+      font-weight: 700; letter-spacing:.2px;
+      font-size: var(--fs-lg);
+      line-height: 1.15; color: var(--text-1);
+      text-shadow: 0 1px 0 rgba(0,0,0,0.45);
+    }
+
+    .badge{ font-size: var(--fs-xs); color: var(--accent-2); background: rgba(58,150,221,0.15); padding: 2px 8px; border:1px solid rgba(58,150,221,0.35); border-radius: 999px; }
+
+    .content{
+      margin-top: 4px; color: var(--text-2); font-size: var(--fs-md); line-height: 1.45;
+      white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+    }
+
+    .meta{ margin-top: 6px; display:flex; gap:10px; align-items:center; font-size: var(--fs-sm); opacity:.8 }
+    .meta .donation{ color: var(--warn); font-weight: 700 }
+    .meta .member{ color: var(--success); font-weight: 700 }
+
+    /* Featured message state */
+    .message.featured{ transform: scale(1.02); border-color: rgba(255,255,255,0.20); box-shadow: 0 14px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,0.06) inset; }
+    .message.featured .name{ color: #fff }
+
+    /* In/Out Animations */
+    @keyframes pop-in{
+      0%{ opacity:0; transform: translateY(20px) scale(.96); filter: blur(6px)}
+      100%{ opacity:1; transform: translateY(0) scale(1); filter: blur(0)}
+    }
+    @keyframes fade-out{
+      to{ opacity:0; transform: translateY(-8px) scale(.98); filter: blur(6px)}
+    }
+
+    /* Optional right-edge stack for vertical scenes */
+    .align-right #stack{ align-items: flex-end }
+
+    /* Scrollbar hidden (just in case) */
+    ::-webkit-scrollbar{ width:0;height:0 }
+      /* === Transparent background override === */
+    html, body { background: transparent !important; }
+    .noise { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden></div>
+  <div id="stack" role="list" aria-live="polite"></div>
+
+  <script>
+  /* -----------------------------------------------------
+     Social Stream Ninja — Windows Dark Chat Overlay
+     — Accepts messages via postMessage from SSN.
+     — URL Params to tweak:
+        ?scale=1.2            (global scale)
+        &max=8                (max messages on stack)
+        &showtime=12          (seconds before auto-remove)
+        &compact=1            (tighter padding)
+        &avatars=0            (hide avatars)
+        &align=right          (stack to right)
+        &accent=%23ff5e5e     (custom accent color)
+        &featured=big         (auto-strong on featured)
+     ----------------------------------------------------- */
+
+  const qs = new URLSearchParams(location.search);
+  const maxMessages = Math.max(1, parseInt(qs.get('max')||'6',10));
+  const showTime = Math.max(2, parseFloat(qs.get('showtime')||'12')); // seconds
+  const compact = qs.get('compact') === '1';
+  const showAvatars = qs.get('avatars') !== '0';
+  const align = (qs.get('align')||'left').toLowerCase();
+  const scale = parseFloat(qs.get('scale')||'1');
+  const featuredMode = (qs.get('featured')||'normal').toLowerCase();
+  const accent = qs.get('accent');
+
+  // Apply scale + accent + alignment
+  document.documentElement.style.setProperty('--scale', String(scale));
+  if(accent){
+    try{ document.documentElement.style.setProperty('--accent', accent); }catch{ /* ignore */ }
+  }
+  if(align === 'right') document.body.classList.add('align-right');
+
+  const stack = document.getElementById('stack');
+  const active = new Set();
+
+  function sanitize(text){
+    if(text == null) return '';
+    return String(text)
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;');
+  }
+
+  function platformBadge(platform){
+    if(!platform) return '';
+    const label = String(platform).toUpperCase();
+    return `<span class="badge" aria-label="${label}">${label}</span>`;
+  }
+
+  function makeMessage({ id, name, text, avatar, platform, amount, membership, featured }){
+    const el = document.createElement('article');
+    el.className = 'message' + (compact ? ' compact' : '') + (featured ? ' featured strong' : '');
+    el.setAttribute('role','listitem');
+    el.dataset.id = id;
+
+    const avatarHTML = showAvatars ? `<div class="avatar" aria-hidden><img src="${avatar || ''}" alt=""></div>` : '';
+
+    el.innerHTML = `
+      ${avatarHTML}
+      <div class="body">
+        <div class="name">${platformBadge(platform)}<span>${sanitize(name||'Anon')}</span></div>
+        <div class="content">${sanitize(text||'')}</div>
+        <div class="meta">${amount?`<span class="donation">💠 ${sanitize(amount)}</span>`:''}${membership?`<span class="member">⭐ ${sanitize(membership)}</span>`:''}</div>
+      </div>
+    `;
+
+    // Auto remove after showTime
+    const ttl = setTimeout(()=> removeMessage(el), showTime*1000);
+    el._ttl = ttl;
+
+    // Remove on click (manual clear)
+    el.addEventListener('click', ()=> removeMessage(el));
+
+    return el;
+  }
+
+  function removeMessage(el){
+    if(!el || !stack.contains(el)) return;
+    clearTimeout(el._ttl);
+    el.style.animation = 'fade-out .28s ease both';
+    setTimeout(()=>{ try{ stack.removeChild(el); active.delete(el.dataset.id);}catch{} }, 260);
+  }
+
+  function pushMessage(msg){
+    // Enforce cap
+    while(stack.children.length >= maxMessages){
+      removeMessage(stack.firstElementChild);
+      if(stack.children.length >= maxMessages) break; // in case animation not done yet
+    }
+    stack.appendChild(msg);
+  }
+
+  function coercePayload(eData){
+    // Try to normalize a bunch of SSN/bridge formats
+    const d = eData || {};
+    const base = {
+      id: d.id || d._id || (Date.now()+Math.random()).toString(36),
+      name: d.name || d.username || d.displayName || d.user || 'Guest',
+      text: d.text || d.message || d.body || d.content || '',
+      avatar: d.avatar || d.photo || d.profileImage || d.picture || '',
+      platform: d.platform || d.service || d.source || '',
+      amount: d.amount || d.value || '',
+      membership: d.membership || d.tier || '',
+      featured: Boolean(d.featured || d.isFeatured)
+    };
+
+    // If nested structure like {message:{...}}
+    if(d.message && typeof d.message === 'object'){
+      const m = d.message;
+      base.name = m.name || m.displayName || base.name;
+      base.text = m.text || m.body || m.content || base.text;
+      base.avatar = m.avatar || m.picture || base.avatar;
+    }
+
+    return base;
+  }
+
+  // Listen to SSN messages
+  window.addEventListener('message', (e)=>{
+    const data = e?.data || {};
+    // Common wrappers:
+    const payload = coercePayload(data.payload || data.data || data);
+
+    // Ignore empty texts unless it’s a member/donation event
+    if(!payload.text && !payload.amount && !payload.membership) return;
+
+    // Upgrade for featured mode
+    if(featuredMode !== 'normal' && payload.featured){
+      payload.featured = true;
+    }
+
+    // Create + push
+    const el = makeMessage(payload);
+    pushMessage(el);
+    active.add(payload.id);
+  });
+
+  // Demo mode when opened standalone (no SSN messages)
+  let demoOnce = true;
+  setTimeout(()=>{
+    if(demoOnce && stack.children.length === 0){
+      demoOnce = false;
+      const samples = [
+        {name:'Rii Capitalo', text:'Selamat datang di live! Jangan lupa follow dulu ya ✨', platform:'YouTube', avatar:'https://ui-avatars.com/api/?name=Rii+Capitalo&background=0D8ABC&color=fff'},
+        {name:'Ayu', text:'Mantap bang! 🎉', platform:'Twitch', membership:'Member+ \u2022 3 bulan', avatar:'https://ui-avatars.com/api/?name=Ayu&background=3a96dd&color=fff'},
+        {name:'Donatur', text:'Semangat terus! ', platform:'Facebook', amount:'Rp 50.000', avatar:'https://ui-avatars.com/api/?name=D&background=222&color=fff'}
+      ];
+      samples.forEach((p,i)=> setTimeout(()=> pushMessage(makeMessage(p)), 400 + i*500));
+    }
+  }, 800);
+
+  // Keyboard helpers (in OBS: click source then press)
+  window.addEventListener('keydown', (e)=>{
+    if(e.key === 'c'){
+      // Clear all
+      [...stack.children].forEach(el=> removeMessage(el));
+    }
+  });
+  </script>
+</body>
+</html>
